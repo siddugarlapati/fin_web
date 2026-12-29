@@ -1,7 +1,7 @@
 """
 Finance calculation and analysis tools for Aiza
 """
-import json
+from math import ceil, isfinite
 from datetime import datetime
 from typing import List, Dict, Any
 
@@ -68,6 +68,9 @@ class FinanceCalculator:
             category_totals[category] = category_totals.get(category, 0) + amount
             total_spent += amount
         
+        if not isfinite(total_spent) or total_spent <= 0:
+            return {"error": "Total spending must be positive and finite"}
+
         # Calculate percentages
         category_percentages = {
             cat: f"{(amt/total_spent*100):.1f}%" 
@@ -96,7 +99,7 @@ class FinanceCalculator:
         if monthly_save <= 0:
             return {"status": "error", "message": "Monthly savings must be positive"}
         
-        months_needed = remaining / monthly_save
+        months_needed = ceil(remaining / monthly_save)
         years = int(months_needed // 12)
         months = int(months_needed % 12)
         
@@ -113,6 +116,8 @@ class FinanceCalculator:
     @staticmethod
     def compound_interest(principal: float, rate: float, years: int, compounds_per_year: int = 12) -> Dict[str, Any]:
         """Calculate compound interest for investments"""
+        if principal < 0 or not all(isfinite(v) for v in (principal, rate, years, compounds_per_year)) or years < 0 or compounds_per_year <= 0 or rate <= -compounds_per_year:
+            return {"error": "Invalid compound interest inputs"}
         amount = principal * (1 + rate / compounds_per_year) ** (compounds_per_year * years)
         interest_earned = amount - principal
         
@@ -122,15 +127,15 @@ class FinanceCalculator:
             "years": years,
             "final_amount": round(amount, 2),
             "interest_earned": round(interest_earned, 2),
-            "total_return": f"{(interest_earned/principal*100):.1f}%"
+            "total_return": f"{(interest_earned/principal*100 if principal else 0):.1f}%"
         }
     
     @staticmethod
     def debt_payoff(balance: float, interest_rate: float, monthly_payment: float) -> Dict[str, Any]:
         """Calculate debt payoff timeline"""
-        if monthly_payment <= 0:
-            return {"error": "Monthly payment must be positive"}
-        
+        if not all(isfinite(v) for v in (balance, interest_rate, monthly_payment)) or balance < 0 or interest_rate < 0 or monthly_payment <= 0:
+            return {"error": "Invalid debt payoff inputs"}
+
         monthly_rate = interest_rate / 12
         if monthly_rate * balance >= monthly_payment:
             return {"error": "Payment too low to cover interest"}
@@ -143,9 +148,11 @@ class FinanceCalculator:
             interest = remaining * monthly_rate
             principal_payment = min(monthly_payment - interest, remaining)
             remaining -= principal_payment
-            total_paid += monthly_payment
+            total_paid += principal_payment + interest
             months += 1
         
+        if remaining > 0:
+            return {"error": "Balance remains after 600 months", "remaining_balance": round(remaining, 2)}
         years = months // 12
         remaining_months = months % 12
         

@@ -1,5 +1,10 @@
 # Aiza 💰
 
+> **Portfolio status:** Experimental educational code, not a production financial service or personalized financial advice. Only the standalone deterministic calculator regressions have been verified; no live bank/market integrations, model training, checkpoints, UI or API runtime has been validated. The legacy `scripts/chat_web.py` references the absent `aiza` package (current source is `budgetpayai`), and the Streamlit app has dependencies not declared in requirements.txt. Do not use real financial records or credentials. Before any public deployment, review access control, data handling, accuracy, dependencies and external integration permissions.
+>
+> Run offline synthetic calculator checks: `python -m unittest discover -s tests -v` (no ML packages or API keys required).
+
+
 > BudgetPay's AI-Powered Finance Assistant
 
 Aiza is a complete finance AI system that combines a custom-trained language model with powerful financial calculation tools. Get personalized budget advice, expense analysis, savings goals, and investment guidance - all powered by AI trained specifically for finance.
